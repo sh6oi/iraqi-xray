@@ -131,6 +131,7 @@
         padding: 8px 14px;
         border-radius: 8px;
         border: none;
+        text-decoration: none;
         font-size: 13px;
         font-weight: 600;
         color: #ffffff;
@@ -527,6 +528,7 @@
         padding: 10px 16px;
         border-radius: 12px;
         border: none;
+        text-decoration: none;
         background: var(--dark-btn);
         color: #ffffff;
         font-size: 14px;
@@ -751,6 +753,14 @@
           <button type="button" id="headerCtaBtn" class="topbar-cta">
             ابدأ الإنشاء
           </button>
+          <a
+            id="headerCtaLink"
+            href="#"
+            download="card.png"
+            class="topbar-cta is-download is-hidden"
+          >
+            تحميل PNG
+          </a>
         </div>
       </header>
 
@@ -912,13 +922,23 @@
                   <span id="resultStatusText"></span>
                 </div>
                 <div class="result-btn-row">
-                  <button type="button" id="downloadBtn" class="btn-dark">
+                  <a id="downloadBtn" href="#" download="card.png" class="btn-dark">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                       <polyline points="7 10 12 15 17 10" />
                       <line x1="12" x2="12" y1="15" y2="3" />
                     </svg>
                     <span>تحميل الصورة</span>
+                  </a>
+                  <button type="button" id="shareBtn" class="btn-outline is-hidden">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+                      <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+                    </svg>
+                    <span>حفظ / مشاركة</span>
                   </button>
                   <button type="button" id="copyBtn" class="btn-outline is-hidden">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -986,14 +1006,14 @@
             </div>
 
             <div id="mobileDownloadWrap" class="mobile-download-wrap is-hidden">
-              <button type="button" id="mobileDownloadBtn" class="btn-dark" style="width:100%;min-height:48px;">
+              <a id="mobileDownloadBtn" href="#" download="card.png" class="btn-dark" style="width:100%;min-height:48px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" x2="12" y1="15" y2="3" />
                 </svg>
                 <span>حفظ الصورة على الهاتف (PNG)</span>
-              </button>
+              </a>
             </div>
           </section>
         </div>
@@ -1817,6 +1837,8 @@
           todayDate: getTodayArabicDate(),
           generatedUrl: null,
           generatedBlob: null,
+          generatedBlobUrl: null,
+          generatedFilename: 'card.png',
           generatedName: '',
           generatedDate: '',
           activeTab: 'generated',
@@ -1825,6 +1847,7 @@
 
         var els = {
           headerCtaBtn: document.getElementById('headerCtaBtn'),
+          headerCtaLink: document.getElementById('headerCtaLink'),
           cardForm: document.getElementById('cardForm'),
           nameInput: document.getElementById('cardNameInput'),
           clearNameBtn: document.getElementById('clearNameBtn'),
@@ -1844,6 +1867,7 @@
           resultBox: document.getElementById('resultBox'),
           resultStatusText: document.getElementById('resultStatusText'),
           downloadBtn: document.getElementById('downloadBtn'),
+          shareBtn: document.getElementById('shareBtn'),
           copyBtn: document.getElementById('copyBtn'),
           copyBtnText: document.getElementById('copyBtnText'),
           previewSection: document.getElementById('previewSection'),
@@ -1975,17 +1999,50 @@
           updatePreviewImage();
         }
 
-        function triggerDownload() {
-          if (!state.generatedUrl) return;
-          var safe = state.generatedName
-            .replace(/[\\/:*?"<>|]/g, '')
-            .replace(/\s+/g, '-');
-          var a = document.createElement('a');
-          a.href = state.generatedUrl;
-          a.download = 'قرارنا-إشعاعي-' + (safe || 'بطاقة') + '.png';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
+        function dataUrlToBlob(dataUrl) {
+          var parts = dataUrl.split(',');
+          var mimeMatch = parts[0].match(/:(.*?);/);
+          var mime = mimeMatch ? mimeMatch[1] : 'image/png';
+          var binary = atob(parts[1]);
+          var len = binary.length;
+          var bytes = new Uint8Array(len);
+          for (var i = 0; i < len; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          return new Blob([bytes], { type: mime });
+        }
+
+        function revokeGeneratedBlobUrl() {
+          if (state.generatedBlobUrl) {
+            URL.revokeObjectURL(state.generatedBlobUrl);
+            state.generatedBlobUrl = null;
+          }
+        }
+
+        function syncDownloadLinks() {
+          var href = state.generatedBlobUrl || state.generatedUrl || '#';
+          var filename = state.generatedFilename || 'card.png';
+          [els.downloadBtn, els.mobileDownloadBtn, els.headerCtaLink].forEach(function (linkEl) {
+            if (!linkEl) return;
+            linkEl.setAttribute('href', href);
+            linkEl.setAttribute('download', filename);
+          });
+        }
+
+        function handleDownloadClick(e) {
+          if (!state.generatedBlob && !state.generatedUrl) {
+            e.preventDefault();
+            return;
+          }
+          if (!state.generatedBlobUrl && state.generatedBlob) {
+            state.generatedBlobUrl = URL.createObjectURL(state.generatedBlob);
+            syncDownloadLinks();
+          }
+          if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === 'function' && state.generatedBlob) {
+            e.preventDefault();
+            window.navigator.msSaveOrOpenBlob(state.generatedBlob, state.generatedFilename);
+          }
+          // Otherwise let native <a href="blob:..." download="..."> run cleanly!
         }
 
         // Event Listeners
@@ -2138,18 +2195,29 @@
               // Instagram Handle
               drawInstagramHandleOnCard(ctx);
 
+              revokeGeneratedBlobUrl();
               state.generatedUrl = canvas.toDataURL('image/png');
               state.generatedName = trimmed;
               state.generatedDate = state.todayDate;
+              var safeFile = trimmed.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-');
+              state.generatedFilename = 'قرارنا-إشعاعي-' + (safeFile || 'بطاقة') + '.png';
 
               return new Promise(function (resolve) {
-                canvas.toBlob(function (blob) {
-                  state.generatedBlob = blob;
+                if (typeof canvas.toBlob === 'function') {
+                  canvas.toBlob(function (blob) {
+                    state.generatedBlob = blob || dataUrlToBlob(state.generatedUrl);
+                    state.generatedBlobUrl = URL.createObjectURL(state.generatedBlob);
+                    resolve();
+                  }, 'image/png');
+                } else {
+                  state.generatedBlob = dataUrlToBlob(state.generatedUrl);
+                  state.generatedBlobUrl = URL.createObjectURL(state.generatedBlob);
                   resolve();
-                }, 'image/png');
+                }
               });
             })
             .then(function () {
+              syncDownloadLinks();
               els.segTabGenerated.textContent = 'الصورة المُنشأة';
               els.resultStatusText.textContent =
                 'تم إنشاء الصورة باسم «' + state.generatedName + '» بتاريخ ' + state.generatedDate;
@@ -2162,8 +2230,19 @@
                 Boolean(state.generatedBlob);
               els.copyBtn.classList.toggle('is-hidden', !canCopy);
 
-              els.headerCtaBtn.classList.add('is-download');
-              els.headerCtaBtn.textContent = 'تحميل PNG';
+              var canShareFile = false;
+              if (navigator.canShare && typeof File !== 'undefined' && state.generatedBlob) {
+                try {
+                  var testFile = new File([state.generatedBlob], state.generatedFilename, { type: 'image/png' });
+                  canShareFile = navigator.canShare({ files: [testFile] });
+                } catch (err) {
+                  canShareFile = false;
+                }
+              }
+              els.shareBtn.classList.toggle('is-hidden', !canShareFile);
+
+              els.headerCtaBtn.classList.add('is-hidden');
+              els.headerCtaLink.classList.remove('is-hidden');
 
               setActiveTab('generated');
               updateResetVisibility();
@@ -2187,15 +2266,21 @@
             });
         });
 
-        els.downloadBtn.addEventListener('click', triggerDownload);
-        els.mobileDownloadBtn.addEventListener('click', triggerDownload);
+        els.downloadBtn.addEventListener('click', handleDownloadClick);
+        els.mobileDownloadBtn.addEventListener('click', handleDownloadClick);
+        els.headerCtaLink.addEventListener('click', handleDownloadClick);
 
         els.headerCtaBtn.addEventListener('click', function () {
-          if (state.generatedUrl) {
-            triggerDownload();
-          } else {
-            els.nameInput.focus();
-          }
+          els.nameInput.focus();
+        });
+
+        els.shareBtn.addEventListener('click', function () {
+          if (!state.generatedBlob || !navigator.share || typeof File === 'undefined') return;
+          var file = new File([state.generatedBlob], state.generatedFilename, { type: 'image/png' });
+          navigator.share({
+            files: [file],
+            title: 'قرارنا إشعاعي',
+          }).catch(function () {});
         });
 
         els.copyBtn.addEventListener('click', function () {
@@ -2214,21 +2299,25 @@
         });
 
         els.resetBtn.addEventListener('click', function () {
+          revokeGeneratedBlobUrl();
           state.name = '';
           state.initialLetter = '';
           state.variantIndex = 0;
           state.strokes = [];
           state.generatedUrl = null;
           state.generatedBlob = null;
+          state.generatedFilename = 'card.png';
           state.generatedName = '';
           state.generatedDate = '';
+          syncDownloadLinks();
           els.nameInput.value = '';
           els.initialInput.value = '';
           els.clearNameBtn.classList.add('is-hidden');
           els.resultBox.classList.add('is-hidden');
+          els.shareBtn.classList.add('is-hidden');
           els.segTabGenerated.textContent = 'القالب';
-          els.headerCtaBtn.classList.remove('is-download');
-          els.headerCtaBtn.textContent = 'ابدأ الإنشاء';
+          els.headerCtaLink.classList.add('is-hidden');
+          els.headerCtaBtn.classList.remove('is-hidden');
           updateSignatureModel();
           setActiveTab('generated');
           els.nameInput.focus();
