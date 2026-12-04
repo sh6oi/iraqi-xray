@@ -4,15 +4,2256 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>قرارنا إشعاعي — منشئ البطاقة</title>
-    <meta name="description" content="إنشاء بطاقة قرارنا إشعاعي محليًا بالكامل مع استبدال الاسم وتحديد تاريخ اليوم تلقائيًا بدون أي API." />
+    <meta
+      name="description"
+      content="إنشاء بطاقة قرارنا إشعاعي محليًا بالكامل مع استبدال الاسم وتوقيع احترافي تلقائي وتحديد تاريخ اليوم بدون أي API."
+    />
     <meta property="og:title" content="قرارنا إشعاعي — منشئ البطاقة" />
-    <meta property="og:description" content="إنشاء بطاقة قرارنا إشعاعي محليًا بالكامل مع استبدال الاسم وتحديد تاريخ اليوم تلقائيًا بدون أي API." />
+    <meta
+      property="og:description"
+      content="إنشاء بطاقة قرارنا إشعاعي محليًا بالكامل مع استبدال الاسم وتوقيع احترافي تلقائي وتحديد تاريخ اليوم بدون أي API."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700&family=Cairo:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-muted: #f1f5f9;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --text-subtle: #64748b;
+        --accent: #dc2626;
+        --accent-hover: #b91c1c;
+        --dark-btn: #0f172a;
+        --dark-btn-hover: #1e293b;
+        --success: #047857;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Top Bar */
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 14px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand-link {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .topnav {
+        display: none;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .nav-tab-btn {
+        background: none;
+        border: none;
+        padding: 4px 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 0.15s ease;
+      }
+
+      .nav-tab-btn:hover {
+        color: var(--text);
+      }
+
+      .nav-tab-btn.is-active {
+        color: var(--text);
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 8px;
+      }
+
+      .topbar-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--accent);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease;
+      }
+
+      .topbar-cta:hover {
+        background: var(--accent-hover);
+      }
+
+      .topbar-cta.is-download {
+        background: var(--dark-btn);
+      }
+
+      .topbar-cta.is-download:hover {
+        background: var(--dark-btn-hover);
+      }
+
+      /* Main Layout */
+      .main-wrap {
+        flex: 1;
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 16px 12px 28px;
+      }
+
+      .studio-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .card-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .panel-top {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .hero-title {
+        margin: 0 0 6px;
+        font-size: 21px;
+        line-height: 1.35;
+        font-weight: 700;
+        color: var(--text);
+        text-wrap: balance;
+      }
+
+      .hero-desc {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--text-muted);
+      }
+
+      .form-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      .field-meta {
+        font-size: 12px;
+        color: var(--text-subtle);
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      .text-input {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: #ffffff;
+        padding: 10px 16px 10px 44px;
+        font-size: 16px;
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .text-input::placeholder {
+        color: #94a3b8;
+      }
+
+      .text-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+      }
+
+      .text-input.is-error {
+        border-color: #ef4444;
+      }
+
+      .text-input.is-readonly {
+        border-color: var(--border);
+        background: var(--surface-muted);
+        color: #334155;
+        font-weight: 600;
+        cursor: not-allowed;
+        user-select: none;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .input-clear-btn {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .input-clear-btn:hover {
+        background: var(--surface-muted);
+        color: #334155;
+      }
+
+      .lock-icon-wrap {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-subtle);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+      }
+
+      .field-hint {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-subtle);
+        line-height: 1.5;
+      }
+
+      .field-error {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      /* Signature Initial + Live Preview */
+      .sig-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .sig-mini-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: none;
+        background: var(--surface-muted);
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .sig-mini-btn:hover {
+        background: var(--border);
+        color: var(--text);
+      }
+
+      .sig-mini-btn.is-danger {
+        background: transparent;
+        color: var(--accent);
+      }
+
+      .sig-mini-btn.is-danger:hover {
+        background: #fef2f2;
+      }
+
+      .sig-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .initial-input {
+        width: 66px;
+        min-height: 82px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: #ffffff;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text);
+        outline: none;
+        flex-shrink: 0;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .initial-input::placeholder {
+        color: #cbd5e1;
+      }
+
+      .initial-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+      }
+
+      .initial-input.is-error {
+        border-color: #ef4444;
+      }
+
+      .sig-preview-box {
+        position: relative;
+        flex: 1;
+        min-height: 82px;
+        aspect-ratio: 2.35 / 1;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .sig-baseline {
+        pointer-events: none;
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        border-bottom: 1px solid rgba(203, 213, 225, 0.85);
+      }
+
+      .sig-empty-hint {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 12px;
+        text-align: center;
+        font-size: 12px;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+
+      .sig-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Primary Buttons */
+      .action-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 2px;
+      }
+
+      .btn-primary {
+        flex: 1;
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: none;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.99);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+
+      .btn-icon {
+        min-width: 48px;
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: #334155;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .btn-icon:hover {
+        background: #f8fafc;
+        color: var(--text);
+      }
+
+      /* Result Actions */
+      .result-box {
+        border-top: 1px solid var(--border);
+        padding-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .result-status {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--success);
+        line-height: 1.5;
+      }
+
+      .result-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn-dark {
+        flex: 1;
+        min-height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: none;
+        background: var(--dark-btn);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+      }
+
+      .btn-dark:hover {
+        background: var(--dark-btn-hover);
+      }
+
+      .btn-outline {
+        min-height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: #ffffff;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+      }
+
+      .btn-outline:hover {
+        background: #f8fafc;
+      }
+
+      .meta-footer {
+        border-top: 1px solid #f1f5f9;
+        padding-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        font-size: 12px;
+        color: var(--text-subtle);
+      }
+
+      /* Preview Stage */
+      .preview-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .preview-title-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      .preview-sub {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-subtle);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .seg-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px;
+        background: var(--surface-muted);
+      }
+
+      .seg-tab {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .seg-tab:hover {
+        color: var(--text);
+      }
+
+      .seg-tab.is-active {
+        background: #ffffff;
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      }
+
+      .artwork-stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 4px;
+      }
+
+      .artwork-img {
+        width: 100%;
+        max-width: 560px;
+        aspect-ratio: 1230 / 1278;
+        object-fit: contain;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        background: #ffffff;
+        display: block;
+      }
+
+      .artwork-fallback {
+        width: 100%;
+        max-width: 560px;
+        aspect-ratio: 1230 / 1278;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 24px;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .mobile-download-wrap {
+        padding-top: 4px;
+      }
+
+      .is-hidden {
+        display: none !important;
+      }
+
+      /* Tablet & Desktop Breakpoints */
+      @media (min-width: 640px) {
+        .topbar-inner {
+          padding: 0 24px;
+          height: 64px;
+        }
+        .brand-link {
+          font-size: 18px;
+        }
+        .topnav {
+          display: flex;
+        }
+        .topbar-cta {
+          font-size: 14px;
+          padding: 8px 16px;
+        }
+        .main-wrap {
+          padding: 32px 24px;
+        }
+        .card-panel {
+          padding: 28px;
+          gap: 24px;
+        }
+        .hero-title {
+          font-size: 28px;
+        }
+        .initial-input {
+          width: 72px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .main-wrap {
+          padding: 40px 24px;
+        }
+        .studio-grid {
+          grid-template-columns: 440px 1fr;
+          gap: 32px;
+        }
+        .card-panel {
+          padding: 32px;
+        }
+        .mobile-download-wrap {
+          display: none !important;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a href="./" class="brand-link">قرارنا إشعاعي</a>
+
+          <nav class="topnav" aria-label="التنقل الرئيسي">
+            <button type="button" class="nav-tab-btn is-active" data-tab="generated">
+              مساحة التصميم
+            </button>
+            <button type="button" class="nav-tab-btn" data-tab="original">
+              النموذج الأصلي
+            </button>
+          </nav>
+
+          <button type="button" id="headerCtaBtn" class="topbar-cta">
+            ابدأ الإنشاء
+          </button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <div class="studio-grid">
+          <!-- Control Panel -->
+          <section class="card-panel" aria-label="إعدادات البطاقة">
+            <div class="panel-top">
+              <div>
+                <h1 class="hero-title">أصدر بطاقتك الإشعاعية</h1>
+                <p class="hero-desc">
+                  اكتب الاسم وأول حرف منه بالإنجليزية ليُصمَّم لك توقيع فريد تلقائيًا مع تاريخ اليوم.
+                </p>
+              </div>
+
+              <form id="cardForm" class="form-stack" novalidate>
+                <!-- Name -->
+                <div class="field-group">
+                  <label for="cardNameInput" class="field-label">الاسم</label>
+                  <div class="input-wrap">
+                    <input
+                      id="cardNameInput"
+                      type="text"
+                      class="text-input"
+                      placeholder="اكتب الاسم هنا (مثال: علي حسين)"
+                      maxlength="44"
+                      autocomplete="name"
+                    />
+                    <button
+                      type="button"
+                      id="clearNameBtn"
+                      class="input-clear-btn is-hidden"
+                      aria-label="مسح الاسم"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p id="nameFeedback" class="field-hint">
+                    يُستبدل هذا الاسم بدل «مجتبى كريم» مع ضبط الحجم تلقائيًا.
+                  </p>
+                </div>
+
+                <!-- English Initial + Unique Executive Signature -->
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label for="initialLetterInput" class="field-label">
+                      التوقيع (أول حرف بالإنجليزية)
+                    </label>
+                    <div id="sigActions" class="sig-actions is-hidden">
+                      <button type="button" id="shuffleSigBtn" class="sig-mini-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                          <path d="M21 3v5h-5" />
+                          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                          <path d="M8 16H3v5" />
+                        </svg>
+                        <span>شكل آخر</span>
+                      </button>
+                      <button type="button" id="clearSigBtn" class="sig-mini-btn is-danger" aria-label="مسح حرف التوقيع">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M18 6 6 18" />
+                          <path d="m6 6 12 12" />
+                        </svg>
+                        <span>مسح</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="sig-row">
+                    <input
+                      id="initialLetterInput"
+                      type="text"
+                      class="initial-input"
+                      placeholder="M"
+                      dir="ltr"
+                      lang="en"
+                      autocapitalize="characters"
+                      autocomplete="off"
+                      spellcheck="false"
+                      aria-label="أول حرف من الاسم باللغة الإنجليزية"
+                    />
+                    <div id="sigPreviewBox" class="sig-preview-box">
+                      <div class="sig-baseline" aria-hidden="true"></div>
+                      <div id="sigEmptyHint" class="sig-empty-hint" aria-hidden="true">
+                        اكتب حرفًا إنجليزيًا (A–Z) ليُصمَّم لك توقيع فريد
+                      </div>
+                      <canvas id="sigPreviewCanvas" class="sig-canvas" aria-label="معاينة التوقيع التلقائي"></canvas>
+                    </div>
+                  </div>
+
+                  <p id="sigFeedback" class="field-hint">
+                    اترك الخانة فارغة للإبقاء على التوقيع الافتراضي، أو اكتب حرفك الإنجليزي الأول.
+                  </p>
+                </div>
+
+                <!-- Locked Today Date -->
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label for="todayDateInput" class="field-label">التاريخ</label>
+                    <span class="field-meta">تلقائي بتاريخ اليوم</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="todayDateInput"
+                      type="text"
+                      class="text-input is-readonly"
+                      readonly
+                      aria-readonly="true"
+                      tabindex="-1"
+                      dir="ltr"
+                    />
+                    <span class="lock-icon-wrap" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                    </span>
+                  </div>
+                  <p class="field-hint">
+                    التاريخ مقفل ومحدّد تلقائيًا بتاريخ اليوم ولا يمكن تغييره.
+                  </p>
+                </div>
+
+                <!-- Primary Action -->
+                <div class="action-row">
+                  <button type="submit" id="generateBtn" class="btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                      <circle cx="9" cy="9" r="2" />
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                    </svg>
+                    <span id="generateBtnText">إنشاء</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    id="resetBtn"
+                    class="btn-icon is-hidden"
+                    title="إعادة تعيين"
+                    aria-label="إعادة تعيين"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                  </button>
+                </div>
+              </form>
+
+              <!-- Post-Generation Result Controls -->
+              <div id="resultBox" class="result-box is-hidden">
+                <div class="result-status">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px;">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span id="resultStatusText"></span>
+                </div>
+                <div class="result-btn-row">
+                  <button type="button" id="downloadBtn" class="btn-dark">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" x2="12" y1="15" y2="3" />
+                    </svg>
+                    <span>تحميل الصورة</span>
+                  </button>
+                  <button type="button" id="copyBtn" class="btn-outline is-hidden">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    </svg>
+                    <span id="copyBtnText">نسخ</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="meta-footer">
+              <span>١٢٣٠ × ١٢٧٨ بكسل</span>
+              <span aria-hidden="true">·</span>
+              <span>PNG</span>
+              <span aria-hidden="true">·</span>
+              <span dir="ltr">@mojtabakr1.sc</span>
+            </div>
+          </section>
+
+          <!-- Preview Stage -->
+          <section id="previewSection" class="card-panel" aria-label="معاينة الصورة">
+            <div class="preview-header">
+              <div class="preview-title-wrap">
+                <span id="previewTitle">معاينة القالب</span>
+                <span style="color:#cbd5e1;" aria-hidden="true">·</span>
+                <span id="previewSub" class="preview-sub"></span>
+              </div>
+
+              <div class="seg-tabs" role="tablist" aria-label="تبديل العرض">
+                <button
+                  type="button"
+                  id="segTabGenerated"
+                  class="seg-tab is-active"
+                  role="tab"
+                  aria-selected="true"
+                  data-tab="generated"
+                >
+                  القالب
+                </button>
+                <button
+                  type="button"
+                  id="segTabOriginal"
+                  class="seg-tab"
+                  role="tab"
+                  aria-selected="false"
+                  data-tab="original"
+                >
+                  الأصلية
+                </button>
+              </div>
+            </div>
+
+            <div class="artwork-stage">
+              <img
+                id="previewImg"
+                class="artwork-img"
+                alt="قالب بطاقة قرارنا إشعاعي"
+                referrerpolicy="no-referrer"
+              />
+              <div id="previewFallback" class="artwork-fallback is-hidden">
+                <span>تعذر عرض الصورة في المعاينة</span>
+              </div>
+            </div>
+
+            <div id="mobileDownloadWrap" class="mobile-download-wrap is-hidden">
+              <button type="button" id="mobileDownloadBtn" class="btn-dark" style="width:100%;min-height:48px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span>حفظ الصورة على الهاتف (PNG)</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var TEMPLATE_WIDTH = 1230;
+        var TEMPLATE_HEIGHT = 1278;
+        var INSTAGRAM_HANDLE = '@mojtabakr1.sc';
+        var EASTERN_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+        // Relative paths only: works both with Vite build (./assets/...) and raw GitHub Pages (./public/assets/...)
+        var ASSET_CANDIDATES = {
+          template: ['./assets/radiology-template.png', './public/assets/radiology-template.png'],
+          templateNoSig: ['./assets/radiology-template-nosig.png', './public/assets/radiology-template-nosig.png'],
+          original: ['./assets/aistudio/image_d8a3ecbc.png', './public/assets/aistudio/image_d8a3ecbc.png'],
+        };
+
+        function toEasternArabicDigits(input) {
+          return String(input).replace(/\d/g, function (d) {
+            return EASTERN_DIGITS[Number(d)];
+          });
+        }
+
+        function getTodayArabicDate(date) {
+          var d = date || new Date();
+          return (
+            toEasternArabicDigits(d.getFullYear()) +
+            '/' +
+            toEasternArabicDigits(d.getMonth() + 1) +
+            '/' +
+            toEasternArabicDigits(d.getDate())
+          );
+        }
+
+        var imageCache = {};
+        function loadImageWithFallback(candidates) {
+          var key = candidates.join('|');
+          if (imageCache[key]) return imageCache[key];
+
+          var promise = new Promise(function (resolve, reject) {
+            var idx = 0;
+            function tryNext() {
+              if (idx >= candidates.length) {
+                delete imageCache[key];
+                reject(new Error('تعذر تحميل صورة القالب الأساسية.'));
+                return;
+              }
+              var img = new Image();
+              var src = candidates[idx++];
+              img.onload = function () {
+                resolve({ img: img, src: src });
+              };
+              img.onerror = tryNext;
+              img.src = src;
+            }
+            tryNext();
+          });
+
+          imageCache[key] = promise;
+          return promise;
+        }
+
+        function setImgWithFallback(imgEl, candidates, onFail, onSuccess) {
+          var idx = 0;
+          function tryNext() {
+            if (idx >= candidates.length) {
+              if (onFail) onFail();
+              return;
+            }
+            var src = candidates[idx++];
+            imgEl.onerror = tryNext;
+            imgEl.onload = function () {
+              if (onSuccess) onSuccess();
+            };
+            imgEl.src = src;
+          }
+          tryNext();
+        }
+
+        // --- Calligraphic Signature Generator (A-Z) ---
+        function hashString(str) {
+          var h = 2166136261;
+          for (var i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return h >>> 0;
+        }
+
+        function createRng(seed) {
+          var a = seed >>> 0;
+          return function () {
+            a = (a + 0x6d2b79f5) | 0;
+            var t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        function sampleCubic(seg, steps) {
+          var p0 = seg[0], c1 = seg[1], c2 = seg[2], p1 = seg[3];
+          var pts = [];
+          for (var i = 0; i <= steps; i++) {
+            var t = i / steps;
+            var mt = 1 - t;
+            var x =
+              mt * mt * mt * p0[0] +
+              3 * mt * mt * t * c1[0] +
+              3 * mt * t * t * c2[0] +
+              t * t * t * p1[0];
+            var y =
+              mt * mt * mt * p0[1] +
+              3 * mt * mt * t * c1[1] +
+              3 * mt * t * t * c2[1] +
+              t * t * t * p1[1];
+            pts.push([x, y]);
+          }
+          return pts;
+        }
+
+        var LETTER_RECIPES = {
+          A: [
+            [
+              [[0.04, 0.96], [0.22, 0.56], [0.40, 0.20], [0.58, 0.02]],
+              [[0.58, 0.02], [0.66, 0.34], [0.78, 0.68], [0.94, 0.96]],
+            ],
+            [[[0.14, 0.66], [0.44, 0.58], [0.76, 0.52], [1.08, 0.44]]],
+          ],
+          B: [
+            [
+              [[0.20, 0.04], [0.16, 0.36], [0.14, 0.68], [0.12, 0.98]],
+              [[0.12, 0.98], [0.14, 0.66], [0.18, 0.34], [0.22, 0.08]],
+              [[0.22, 0.08], [0.66, -0.02], [0.90, 0.16], [0.76, 0.36]],
+              [[0.76, 0.36], [0.64, 0.48], [0.34, 0.50], [0.22, 0.50]],
+              [[0.22, 0.50], [0.76, 0.48], [1.02, 0.68], [0.82, 0.90]],
+              [[0.82, 0.90], [0.64, 1.02], [0.28, 0.98], [0.10, 0.88]],
+            ],
+          ],
+          C: [
+            [
+              [[0.92, 0.16], [0.68, -0.04], [0.24, 0.04], [0.12, 0.44]],
+              [[0.12, 0.44], [0.00, 0.82], [0.36, 1.04], [0.98, 0.86]],
+            ],
+          ],
+          D: [
+            [
+              [[0.24, 0.04], [0.20, 0.38], [0.16, 0.68], [0.14, 0.98]],
+              [[0.08, 0.14], [0.62, -0.04], [1.00, 0.24], [0.90, 0.60]],
+              [[0.90, 0.60], [0.80, 0.92], [0.38, 1.02], [0.08, 0.92]],
+            ],
+          ],
+          E: [
+            [
+              [[0.88, 0.10], [0.56, -0.02], [0.22, 0.08], [0.20, 0.34]],
+              [[0.20, 0.34], [0.20, 0.48], [0.46, 0.50], [0.70, 0.48]],
+              [[0.70, 0.48], [0.38, 0.50], [0.12, 0.62], [0.16, 0.84]],
+              [[0.16, 0.84], [0.24, 1.02], [0.66, 1.02], [0.98, 0.84]],
+            ],
+          ],
+          F: [
+            [[[0.26, 0.10], [0.22, 0.42], [0.18, 0.72], [0.14, 1.00]]],
+            [[[0.08, 0.16], [0.42, 0.04], [0.76, 0.02], [1.04, 0.08]]],
+            [[[0.10, 0.54], [0.38, 0.48], [0.66, 0.46], [0.90, 0.44]]],
+          ],
+          G: [
+            [
+              [[0.90, 0.16], [0.62, -0.04], [0.20, 0.06], [0.10, 0.46]],
+              [[0.10, 0.46], [0.02, 0.84], [0.40, 1.02], [0.80, 0.84]],
+              [[0.80, 0.84], [0.90, 0.72], [0.88, 0.54], [0.56, 0.56]],
+              [[0.56, 0.56], [0.78, 0.52], [0.94, 0.58], [0.98, 0.88]],
+            ],
+          ],
+          H: [
+            [[[0.18, 0.04], [0.16, 0.38], [0.14, 0.68], [0.10, 0.98]]],
+            [[[0.86, 0.04], [0.82, 0.38], [0.80, 0.68], [0.82, 0.98]]],
+            [[[0.04, 0.56], [0.38, 0.46], [0.70, 0.44], [1.04, 0.46]]],
+          ],
+          I: [
+            [[[0.22, 0.12], [0.46, 0.04], [0.72, 0.04], [0.92, 0.08]]],
+            [[[0.58, 0.08], [0.52, 0.38], [0.48, 0.66], [0.42, 0.96]]],
+            [[[0.18, 0.96], [0.44, 0.90], [0.70, 0.88], [0.94, 0.92]]],
+          ],
+          J: [
+            [[[0.26, 0.10], [0.52, 0.04], [0.78, 0.04], [0.98, 0.08]]],
+            [
+              [[0.70, 0.08], [0.64, 0.44], [0.58, 0.74], [0.44, 0.94]],
+              [[0.44, 0.94], [0.30, 1.06], [0.06, 0.92], [0.16, 0.64]],
+            ],
+          ],
+          K: [
+            [[[0.18, 0.04], [0.16, 0.38], [0.14, 0.68], [0.10, 0.98]]],
+            [
+              [[0.90, 0.06], [0.62, 0.28], [0.38, 0.44], [0.16, 0.54]],
+              [[0.16, 0.54], [0.48, 0.64], [0.76, 0.80], [1.00, 0.96]],
+            ],
+          ],
+          L: [
+            [
+              [[0.26, 0.04], [0.22, 0.36], [0.18, 0.66], [0.14, 0.94]],
+              [[0.14, 0.94], [0.14, 1.00], [0.50, 0.94], [1.00, 0.84]],
+            ],
+          ],
+          M: [
+            [
+              [[0.04, 0.96], [0.16, 0.54], [0.26, 0.18], [0.36, 0.02]],
+              [[0.36, 0.02], [0.42, 0.30], [0.46, 0.54], [0.50, 0.70]],
+              [[0.50, 0.70], [0.62, 0.42], [0.74, 0.16], [0.86, 0.04]],
+              [[0.86, 0.04], [0.86, 0.38], [0.88, 0.68], [0.94, 0.94]],
+            ],
+          ],
+          N: [
+            [
+              [[0.10, 0.96], [0.16, 0.58], [0.20, 0.24], [0.24, 0.06]],
+              [[0.24, 0.06], [0.46, 0.38], [0.66, 0.68], [0.82, 0.96]],
+              [[0.82, 0.96], [0.86, 0.60], [0.90, 0.28], [0.96, 0.04]],
+            ],
+          ],
+          O: [
+            [
+              [[0.64, 0.06], [0.24, 0.02], [0.04, 0.34], [0.12, 0.70]],
+              [[0.12, 0.70], [0.22, 1.00], [0.70, 1.02], [0.90, 0.64]],
+              [[0.90, 0.64], [1.02, 0.32], [0.80, 0.04], [0.42, 0.14]],
+            ],
+          ],
+          P: [
+            [
+              [[0.20, 0.06], [0.18, 0.40], [0.16, 0.70], [0.12, 1.00]],
+              [[0.10, 0.16], [0.62, -0.02], [0.98, 0.16], [0.84, 0.42]],
+              [[0.84, 0.42], [0.72, 0.58], [0.40, 0.56], [0.12, 0.50]],
+            ],
+          ],
+          Q: [
+            [
+              [[0.62, 0.06], [0.22, 0.02], [0.04, 0.34], [0.12, 0.68]],
+              [[0.12, 0.68], [0.24, 0.98], [0.70, 0.98], [0.88, 0.62]],
+              [[0.88, 0.62], [0.98, 0.30], [0.78, 0.04], [0.44, 0.12]],
+            ],
+            [[[0.46, 0.64], [0.66, 0.78], [0.84, 0.90], [1.04, 1.04]]],
+          ],
+          R: [
+            [
+              [[0.18, 0.06], [0.16, 0.40], [0.14, 0.70], [0.10, 1.00]],
+              [[0.10, 0.14], [0.62, -0.02], [0.96, 0.16], [0.80, 0.40]],
+              [[0.80, 0.40], [0.68, 0.56], [0.38, 0.54], [0.20, 0.52]],
+              [[0.20, 0.52], [0.50, 0.64], [0.76, 0.80], [0.98, 0.96]],
+            ],
+          ],
+          S: [
+            [
+              [[0.86, 0.12], [0.60, -0.02], [0.18, 0.06], [0.22, 0.30]],
+              [[0.22, 0.30], [0.26, 0.52], [0.88, 0.52], [0.86, 0.76]],
+              [[0.86, 0.76], [0.84, 0.98], [0.34, 1.04], [0.08, 0.84]],
+            ],
+          ],
+          T: [
+            [[[0.04, 0.14], [0.38, 0.06], [0.70, 0.04], [1.02, 0.08]]],
+            [[[0.54, 0.08], [0.50, 0.40], [0.46, 0.70], [0.42, 1.00]]],
+          ],
+          U: [
+            [
+              [[0.16, 0.06], [0.12, 0.46], [0.14, 0.84], [0.36, 0.96]],
+              [[0.36, 0.96], [0.58, 1.04], [0.78, 0.80], [0.86, 0.46]],
+              [[0.86, 0.46], [0.88, 0.30], [0.90, 0.16], [0.92, 0.04]],
+              [[0.92, 0.04], [0.90, 0.42], [0.90, 0.74], [0.96, 0.96]],
+            ],
+          ],
+          V: [
+            [
+              [[0.06, 0.06], [0.22, 0.40], [0.34, 0.72], [0.44, 0.98]],
+              [[0.44, 0.98], [0.62, 0.66], [0.80, 0.34], [0.98, 0.04]],
+            ],
+          ],
+          W: [
+            [
+              [[0.02, 0.08], [0.12, 0.46], [0.20, 0.76], [0.26, 0.96]],
+              [[0.26, 0.96], [0.36, 0.66], [0.44, 0.40], [0.50, 0.22]],
+              [[0.50, 0.22], [0.58, 0.48], [0.66, 0.74], [0.72, 0.96]],
+              [[0.72, 0.96], [0.84, 0.62], [0.92, 0.30], [1.00, 0.06]],
+            ],
+          ],
+          X: [
+            [[[0.12, 0.06], [0.38, 0.38], [0.64, 0.68], [0.94, 0.96]]],
+            [[[0.92, 0.06], [0.64, 0.38], [0.36, 0.68], [0.08, 0.96]]],
+          ],
+          Y: [
+            [
+              [[0.10, 0.06], [0.22, 0.36], [0.38, 0.54], [0.56, 0.52]],
+              [[0.56, 0.52], [0.74, 0.48], [0.84, 0.28], [0.90, 0.04]],
+              [[0.90, 0.04], [0.78, 0.46], [0.64, 0.80], [0.42, 0.98]],
+              [[0.42, 0.98], [0.26, 1.08], [0.08, 0.92], [0.22, 0.68]],
+            ],
+          ],
+          Z: [
+            [
+              [[0.12, 0.12], [0.40, 0.06], [0.68, 0.06], [0.94, 0.10]],
+              [[0.94, 0.10], [0.66, 0.40], [0.36, 0.68], [0.08, 0.94]],
+              [[0.08, 0.94], [0.38, 0.88], [0.70, 0.86], [1.02, 0.90]],
+            ],
+          ],
+        };
+
+        function attachTimestamps(pts, baseSpeed) {
+          var result = [];
+          var t = 0;
+          for (var i = 0; i < pts.length; i++) {
+            if (i > 0) {
+              var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+              var speedMod = 1.0;
+              if (i < pts.length - 1) {
+                var ax = pts[i][0] - pts[i - 1][0];
+                var ay = pts[i][1] - pts[i - 1][1];
+                var bx = pts[i + 1][0] - pts[i][0];
+                var by = pts[i + 1][1] - pts[i][1];
+                var mag = Math.hypot(ax, ay) * Math.hypot(bx, by);
+                if (mag > 1e-6) {
+                  var cos = Math.max(-1, Math.min(1, (ax * bx + ay * by) / mag));
+                  speedMod = 0.50 + 0.50 * ((cos + 1) / 2);
+                }
+              }
+              t += (d * 1000) / (baseSpeed * speedMod);
+            }
+            result.push({ x: pts[i][0], y: pts[i][1], t: t });
+          }
+          return result;
+        }
+
+        function generateMonogramSignature(rawLetter, fullName, variantIndex) {
+          var letter = String(rawLetter || '')
+            .trim()
+            .toUpperCase()
+            .replace(/[^A-Z]/g, '')
+            .slice(0, 1);
+          if (!letter || !LETTER_RECIPES[letter]) return [];
+
+          var seedInput =
+            String(fullName || '').trim().toLowerCase() +
+            '|' +
+            letter +
+            '|exec-v' +
+            (variantIndex || 0);
+          var rng = createRng(hashString(seedInput));
+          var recipe = LETTER_RECIPES[letter];
+
+          var slant = 0.24 + rng() * 0.18;
+          var scaleX = 0.34 + rng() * 0.08;
+          var scaleY = 0.58 + rng() * 0.10;
+          var centerX = 0.48 + (rng() - 0.5) * 0.04;
+          var centerY = 0.42 + (rng() - 0.5) * 0.04;
+          var tiltRad = ((-5 + (rng() - 0.5) * 8) * Math.PI) / 180;
+          var cosT = Math.cos(tiltRad);
+          var sinT = Math.sin(tiltRad);
+          var wavePhase = rng() * Math.PI * 2;
+          var waveAmpX = (rng() - 0.5) * 0.036;
+          var waveAmpY = (rng() - 0.5) * 0.030;
+
+          function transformPoint(lx, ly) {
+            var wx = lx + Math.sin(ly * Math.PI + wavePhase) * waveAmpX;
+            var wy = ly + Math.cos(lx * Math.PI + wavePhase) * waveAmpY;
+            var sx = (wx - 0.5) * scaleX + (0.5 - wy) * slant * scaleY;
+            var sy = (wy - 0.5) * scaleY;
+            var rx = sx * cosT - sy * sinT;
+            var ry = sx * sinT + sy * cosT;
+            return [
+              Math.max(0.03, Math.min(0.97, centerX + rx)),
+              Math.max(0.04, Math.min(0.94, centerY + ry)),
+            ];
+          }
+
+          var letterPtsAll = [];
+          for (var c = 0; c < recipe.length; c++) {
+            var chain = recipe[c];
+            var rawChainPts = [];
+            for (var sIdx = 0; sIdx < chain.length; sIdx++) {
+              var segPts = sampleCubic(chain[sIdx], 20);
+              for (var k = sIdx === 0 ? 0 : 1; k < segPts.length; k++) {
+                rawChainPts.push(transformPoint(segPts[k][0], segPts[k][1]));
+              }
+            }
+            letterPtsAll.push(rawChainPts);
+          }
+
+          var firstStroke = letterPtsAll[0];
+          var entryPt = firstStroke[0];
+          var lastStroke = letterPtsAll[letterPtsAll.length - 1];
+          var exitPt = lastStroke[lastStroke.length - 1];
+
+          // Entry flourish
+          var entryKind = Math.floor(rng() * 3);
+          var farLeftX = 0.04 + rng() * 0.06;
+          if (entryKind === 0) {
+            var loopMidY = Math.max(0.30, Math.min(0.76, entryPt[1] + (rng() - 0.3) * 0.16));
+            var eArc1 = sampleCubic(
+              [
+                [farLeftX + 0.06, Math.min(0.88, entryPt[1] + 0.14)],
+                [farLeftX - 0.02, loopMidY + 0.10],
+                [farLeftX + 0.02, loopMidY - 0.16],
+                [entryPt[0] - 0.10, entryPt[1] - 0.08],
+              ],
+              18
+            );
+            var eArc2 = sampleCubic(
+              [
+                [entryPt[0] - 0.10, entryPt[1] - 0.08],
+                [entryPt[0] - 0.05, entryPt[1] - 0.03],
+                [entryPt[0] - 0.02, entryPt[1] - 0.01],
+                entryPt,
+              ],
+              10
+            ).slice(1);
+            var lead0 = eArc1.concat(eArc2);
+            letterPtsAll[0] = lead0.slice(0, -1).concat(firstStroke);
+          } else if (entryKind === 1) {
+            var startY = Math.min(0.90, Math.max(0.68, entryPt[1] + 0.18));
+            var lead1 = sampleCubic(
+              [
+                [farLeftX, startY],
+                [farLeftX + 0.10, startY - 0.10],
+                [entryPt[0] - 0.08, entryPt[1] + 0.04],
+                entryPt,
+              ],
+              18
+            );
+            letterPtsAll[0] = lead1.slice(0, -1).concat(firstStroke);
+          } else {
+            var lead2 = sampleCubic(
+              [
+                [farLeftX + 0.02, Math.max(0.18, entryPt[1] - 0.18)],
+                [farLeftX + 0.12, Math.max(0.10, entryPt[1] - 0.24)],
+                [entryPt[0] - 0.08, entryPt[1] - 0.06],
+                entryPt,
+              ],
+              18
+            );
+            letterPtsAll[0] = lead2.slice(0, -1).concat(firstStroke);
+          }
+
+          // Executive tail & flourish
+          var flourishKind = Math.floor(rng() * 5);
+          var farRightX = 0.88 + rng() * 0.08;
+          var farRightY = 0.36 + rng() * 0.24;
+
+          if (flourishKind === 0) {
+            var swingOut = sampleCubic(
+              [
+                exitPt,
+                [exitPt[0] + 0.12, exitPt[1] - 0.04],
+                [farRightX, farRightY + 0.06],
+                [farRightX, farRightY],
+              ],
+              18
+            ).slice(1);
+            var swingBack = sampleCubic(
+              [
+                [farRightX, farRightY],
+                [farRightX - 0.08, farRightY - 0.10],
+                [0.36, 0.72 + rng() * 0.08],
+                [0.08 + rng() * 0.08, 0.86 + rng() * 0.06],
+              ],
+              28
+            ).slice(1);
+            letterPtsAll[letterPtsAll.length - 1] = lastStroke.concat(swingOut, swingBack);
+
+            var slashBaseY = 0.78 + rng() * 0.06;
+            letterPtsAll.push(
+              sampleCubic(
+                [
+                  [0.42 + rng() * 0.06, slashBaseY - 0.06],
+                  [0.52, slashBaseY],
+                  [0.62, slashBaseY + 0.05],
+                  [0.72 + rng() * 0.06, slashBaseY + 0.10],
+                ],
+                14
+              ),
+              sampleCubic(
+                [
+                  [0.36 + rng() * 0.06, slashBaseY + 0.04],
+                  [0.50, slashBaseY - 0.01],
+                  [0.64, slashBaseY - 0.05],
+                  [0.78 + rng() * 0.06, slashBaseY - 0.08],
+                ],
+                14
+              )
+            );
+          } else if (flourishKind === 1) {
+            var trail = sampleCubic(
+              [
+                exitPt,
+                [exitPt[0] + 0.12, exitPt[1] + 0.04],
+                [farRightX - 0.08, farRightY + 0.12],
+                [farRightX, farRightY],
+              ],
+              16
+            ).slice(1);
+            letterPtsAll[letterPtsAll.length - 1] = lastStroke.concat(trail);
+
+            var uY = 0.78 + rng() * 0.06;
+            letterPtsAll.push(
+              sampleCubic(
+                [
+                  [0.06 + rng() * 0.06, uY + 0.10],
+                  [0.34, uY - 0.06],
+                  [0.64, uY - 0.08],
+                  [0.94, uY - 0.12],
+                ],
+                26
+              ),
+              sampleCubic(
+                [
+                  [0.32 + rng() * 0.08, uY + 0.12],
+                  [0.48, uY + 0.06],
+                  [0.64, uY + 0.02],
+                  [0.80 + rng() * 0.06, uY - 0.02],
+                ],
+                16
+              )
+            );
+          } else if (flourishKind === 2) {
+            var lOut = sampleCubic(
+              [
+                exitPt,
+                [exitPt[0] + 0.14, exitPt[1] + 0.02],
+                [farRightX, 0.58],
+                [farRightX - 0.04, 0.74],
+              ],
+              16
+            ).slice(1);
+            var lIn = sampleCubic(
+              [
+                [farRightX - 0.04, 0.74],
+                [0.74, 0.88],
+                [0.34, 0.88],
+                [0.10 + rng() * 0.06, 0.76],
+              ],
+              24
+            ).slice(1);
+            var lUp = sampleCubic(
+              [
+                [0.10 + rng() * 0.06, 0.76],
+                [0.24, 0.68],
+                [0.56, 0.60],
+                [0.92, 0.46],
+              ],
+              22
+            ).slice(1);
+            letterPtsAll[letterPtsAll.length - 1] = lastStroke.concat(lOut, lIn, lUp);
+          } else if (flourishKind === 3) {
+            var w1 = sampleCubic(
+              [
+                exitPt,
+                [exitPt[0] + 0.08, exitPt[1] - 0.08],
+                [exitPt[0] + 0.16, exitPt[1] + 0.08],
+                [Math.min(0.84, exitPt[0] + 0.22), exitPt[1] - 0.02],
+              ],
+              14
+            ).slice(1);
+            var w2 = sampleCubic(
+              [
+                [Math.min(0.84, exitPt[0] + 0.22), exitPt[1] - 0.02],
+                [Math.min(0.90, exitPt[0] + 0.28), exitPt[1] - 0.10],
+                [0.92, 0.56],
+                [0.95, 0.42],
+              ],
+              14
+            ).slice(1);
+            letterPtsAll[letterPtsAll.length - 1] = lastStroke.concat(w1, w2);
+
+            letterPtsAll.push(
+              sampleCubic(
+                [
+                  [0.08 + rng() * 0.06, 0.88],
+                  [0.36, 0.78],
+                  [0.64, 0.68],
+                  [0.90, 0.58],
+                ],
+                22
+              ),
+              sampleCubic(
+                [
+                  [0.44 + rng() * 0.06, 0.88],
+                  [0.54, 0.82],
+                  [0.64, 0.78],
+                  [0.74 + rng() * 0.06, 0.74],
+                ],
+                12
+              )
+            );
+          } else {
+            var aR = sampleCubic(
+              [
+                exitPt,
+                [exitPt[0] + 0.14, exitPt[1] - 0.04],
+                [0.94, 0.44],
+                [0.90, 0.62],
+              ],
+              16
+            ).slice(1);
+            var aL = sampleCubic(
+              [
+                [0.90, 0.62],
+                [0.72, 0.78],
+                [0.26, 0.76],
+                [0.06 + rng() * 0.06, 0.86],
+              ],
+              24
+            ).slice(1);
+            var aF = sampleCubic(
+              [
+                [0.06 + rng() * 0.06, 0.86],
+                [0.34, 0.82],
+                [0.64, 0.78],
+                [0.88, 0.72],
+              ],
+              20
+            ).slice(1);
+            letterPtsAll[letterPtsAll.length - 1] = lastStroke.concat(aR, aL, aF);
+          }
+
+          var strokes = [];
+          for (var j = 0; j < letterPtsAll.length; j++) {
+            var speed = j === 0 ? 1.5 + rng() * 0.4 : 2.1 + rng() * 0.5;
+            strokes.push(attachTimestamps(letterPtsAll[j], speed));
+          }
+          return strokes;
+        }
+
+        // --- Calligraphic Variable-Width Ribbon Renderer ---
+        function smoothstep(e0, e1, x) {
+          var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+          return t * t * (3 - 2 * t);
+        }
+
+        function lerp(a, b, t) {
+          return a + (b - a) * t;
+        }
+
+        function renderCalligraphicStrokes(ctx, strokes, mapX, mapY, baseWidth, color) {
+          ctx.save();
+          ctx.fillStyle = color || '#FA0505';
+
+          for (var s = 0; s < strokes.length; s++) {
+            var stroke = strokes[s];
+            if (!stroke || stroke.length === 0) continue;
+
+            if (stroke.length === 1) {
+              ctx.beginPath();
+              ctx.arc(mapX(stroke[0].x), mapY(stroke[0].y), baseWidth * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+              continue;
+            }
+
+            var pts = [];
+            for (var i = 0; i < stroke.length; i++) {
+              pts.push({ x: mapX(stroke[i].x), y: mapY(stroke[i].y), t: stroke[i].t });
+            }
+
+            var cumLen = [0];
+            for (var i = 1; i < pts.length; i++) {
+              cumLen.push(
+                cumLen[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)
+              );
+            }
+            var totalLen = cumLen[cumLen.length - 1];
+            if (totalLen < 1) continue;
+
+            var radii = [];
+            var prevSpeed = 0;
+            for (var i = 0; i < pts.length; i++) {
+              var u = cumLen[i] / totalLen;
+              var startTaper = smoothstep(0, Math.min(0.08, 28 / totalLen), u);
+              var endTaper = smoothstep(0, Math.min(0.14, 48 / totalLen), 1 - u);
+              var taper = 0.36 + 0.64 * Math.min(startTaper, endTaper);
+
+              var speedFactor = 1.0;
+              if (i > 0 && pts[i].t !== undefined && pts[i - 1].t !== undefined) {
+                var dt = Math.max(1, pts[i].t - pts[i - 1].t);
+                var ds = cumLen[i] - cumLen[i - 1];
+                var rawSpeed = ds / dt;
+                prevSpeed = prevSpeed * 0.72 + rawSpeed * 0.28;
+                speedFactor = 1.12 - Math.min(0.32, prevSpeed * 0.14);
+              }
+              radii.push(Math.max(1.2, (baseWidth / 2) * taper * speedFactor));
+            }
+
+            ctx.beginPath();
+            for (var i = 0; i < pts.length - 1; i++) {
+              var p0 = pts[i], p1 = pts[i + 1];
+              var r0 = radii[i], r1 = radii[i + 1];
+              var segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+              var stepPx = Math.max(0.8, Math.min(r0, r1) * 0.28);
+              var steps = Math.max(1, Math.ceil(segLen / stepPx));
+
+              for (var k = 0; k <= steps; k++) {
+                if (i > 0 && k === 0) continue;
+                var frac = k / steps;
+                var cx = lerp(p0.x, p1.x, frac);
+                var cy = lerp(p0.y, p1.y, frac);
+                var rad = lerp(r0, r1, frac);
+                ctx.moveTo(cx + rad, cy);
+                ctx.arc(cx, cy, rad, 0, Math.PI * 2, false);
+              }
+            }
+            ctx.fill('nonzero');
+          }
+
+          ctx.restore();
+        }
+
+        function drawCustomSignatureOnCard(ctx, strokes, color) {
+          var PAD_ASPECT = 2.35;
+          var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (var s = 0; s < strokes.length; s++) {
+            for (var p = 0; p < strokes[s].length; p++) {
+              var px = strokes[s][p].x * PAD_ASPECT;
+              var py = strokes[s][p].y;
+              if (px < minX) minX = px;
+              if (px > maxX) maxX = px;
+              if (py < minY) minY = py;
+              if (py > maxY) maxY = py;
+            }
+          }
+          if (!isFinite(minX)) return;
+
+          var spanW = Math.max(maxX - minX, 0.28);
+          var spanH = Math.max(maxY - minY, 0.14);
+          var centerRawX = (minX + maxX) / 2;
+          var centerRawY = (minY + maxY) / 2;
+
+          var targetCenterX = 845;
+          var targetCenterY = 562;
+          var scale = Math.min(685 / spanW, 275 / spanH);
+
+          renderCalligraphicStrokes(
+            ctx,
+            strokes,
+            function (nx) {
+              return targetCenterX + (nx * PAD_ASPECT - centerRawX) * scale;
+            },
+            function (ny) {
+              return targetCenterY + (ny - centerRawY) * scale;
+            },
+            14.5,
+            color
+          );
+        }
+
+        function drawInstagramHandleOnCard(ctx) {
+          ctx.save();
+          var color = '#1E293B';
+          var centerX = 870;
+          var centerY = 1172;
+          var iconSize = 26;
+          var gap = 10;
+
+          ctx.font = '600 30px "Cairo", sans-serif';
+          ctx.direction = 'ltr';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+
+          var textWidth = ctx.measureText(INSTAGRAM_HANDLE).width;
+          var totalWidth = iconSize + gap + textWidth;
+          var startX = centerX - totalWidth / 2;
+
+          var ix = startX;
+          var iy = centerY - iconSize / 2;
+          var r = 7;
+
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.beginPath();
+          ctx.moveTo(ix + r, iy);
+          ctx.lineTo(ix + iconSize - r, iy);
+          ctx.quadraticCurveTo(ix + iconSize, iy, ix + iconSize, iy + r);
+          ctx.lineTo(ix + iconSize, iy + iconSize - r);
+          ctx.quadraticCurveTo(ix + iconSize, iy + iconSize, ix + iconSize - r, iy + iconSize);
+          ctx.lineTo(ix + r, iy + iconSize);
+          ctx.quadraticCurveTo(ix, iy + iconSize, ix, iy + iconSize - r);
+          ctx.lineTo(ix, iy + r);
+          ctx.quadraticCurveTo(ix, iy, ix + r, iy);
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(ix + iconSize / 2, iy + iconSize / 2, iconSize * 0.24, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(ix + iconSize * 0.76, iy + iconSize * 0.24, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillText(INSTAGRAM_HANDLE, startX + iconSize + gap, centerY + 1);
+          ctx.restore();
+        }
+
+        function ensureFontsLoaded() {
+          if (!document.fonts) return Promise.resolve();
+          return Promise.allSettled([
+            document.fonts.load('600 100px "Baloo Bhaijaan 2"'),
+            document.fonts.load('700 100px "Baloo Bhaijaan 2"'),
+            document.fonts.load('600 32px "Cairo"'),
+            document.fonts.load('700 100px "Cairo"'),
+          ]).then(function () {
+            return document.fonts.ready;
+          });
+        }
+
+        // --- App State & DOM Bindings ---
+        var state = {
+          name: '',
+          initialLetter: '',
+          variantIndex: 0,
+          strokes: [],
+          todayDate: getTodayArabicDate(),
+          generatedUrl: null,
+          generatedBlob: null,
+          generatedName: '',
+          generatedDate: '',
+          activeTab: 'generated',
+          isGenerating: false,
+        };
+
+        var els = {
+          headerCtaBtn: document.getElementById('headerCtaBtn'),
+          cardForm: document.getElementById('cardForm'),
+          nameInput: document.getElementById('cardNameInput'),
+          clearNameBtn: document.getElementById('clearNameBtn'),
+          nameFeedback: document.getElementById('nameFeedback'),
+          initialInput: document.getElementById('initialLetterInput'),
+          sigActions: document.getElementById('sigActions'),
+          shuffleSigBtn: document.getElementById('shuffleSigBtn'),
+          clearSigBtn: document.getElementById('clearSigBtn'),
+          sigPreviewBox: document.getElementById('sigPreviewBox'),
+          sigEmptyHint: document.getElementById('sigEmptyHint'),
+          sigPreviewCanvas: document.getElementById('sigPreviewCanvas'),
+          sigFeedback: document.getElementById('sigFeedback'),
+          todayDateInput: document.getElementById('todayDateInput'),
+          generateBtn: document.getElementById('generateBtn'),
+          generateBtnText: document.getElementById('generateBtnText'),
+          resetBtn: document.getElementById('resetBtn'),
+          resultBox: document.getElementById('resultBox'),
+          resultStatusText: document.getElementById('resultStatusText'),
+          downloadBtn: document.getElementById('downloadBtn'),
+          copyBtn: document.getElementById('copyBtn'),
+          copyBtnText: document.getElementById('copyBtnText'),
+          previewSection: document.getElementById('previewSection'),
+          previewTitle: document.getElementById('previewTitle'),
+          previewSub: document.getElementById('previewSub'),
+          segTabGenerated: document.getElementById('segTabGenerated'),
+          segTabOriginal: document.getElementById('segTabOriginal'),
+          previewImg: document.getElementById('previewImg'),
+          previewFallback: document.getElementById('previewFallback'),
+          mobileDownloadWrap: document.getElementById('mobileDownloadWrap'),
+          mobileDownloadBtn: document.getElementById('mobileDownloadBtn'),
+          navBtns: document.querySelectorAll('.nav-tab-btn, .seg-tab'),
+        };
+
+        function syncTodayDate() {
+          state.todayDate = getTodayArabicDate();
+          els.todayDateInput.value = state.todayDate;
+          if (state.activeTab === 'generated' && !state.generatedUrl) {
+            els.previewSub.textContent = 'جاهز — ' + state.todayDate;
+          }
+        }
+
+        function redrawSignaturePreview() {
+          var rect = els.sigPreviewBox.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          var tw = Math.round(rect.width * dpr);
+          var th = Math.round(rect.height * dpr);
+          if (els.sigPreviewCanvas.width !== tw || els.sigPreviewCanvas.height !== th) {
+            els.sigPreviewCanvas.width = tw;
+            els.sigPreviewCanvas.height = th;
+          }
+          var ctx = els.sigPreviewCanvas.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          if (state.strokes.length > 0) {
+            renderCalligraphicStrokes(
+              ctx,
+              state.strokes,
+              function (nx) {
+                return nx * rect.width;
+              },
+              function (ny) {
+                return ny * rect.height;
+              },
+              4.6,
+              '#FA0505'
+            );
+          }
+        }
+
+        function updateSignatureModel() {
+          var hasLetter = state.initialLetter.length === 1;
+          state.strokes = hasLetter
+            ? generateMonogramSignature(state.initialLetter, state.name, state.variantIndex)
+            : [];
+
+          els.sigActions.classList.toggle('is-hidden', !hasLetter);
+          els.sigEmptyHint.classList.toggle('is-hidden', hasLetter);
+          els.sigFeedback.className = 'field-hint';
+          els.initialInput.classList.remove('is-error');
+          els.sigFeedback.textContent = hasLetter
+            ? 'توقيع مخصّص وفريد مبني على اسمك وحرفك، ويمكنك تغيير نمطه من «شكل آخر».'
+            : 'اترك الخانة فارغة للإبقاء على التوقيع الافتراضي، أو اكتب حرفك الإنجليزي الأول.';
+
+          redrawSignaturePreview();
+          updateResetVisibility();
+          if (!state.generatedUrl && state.activeTab === 'generated') {
+            updatePreviewImage();
+          }
+        }
+
+        function updateResetVisibility() {
+          var show = Boolean(state.generatedUrl || state.name || state.initialLetter);
+          els.resetBtn.classList.toggle('is-hidden', !show);
+        }
+
+        function updatePreviewImage() {
+          els.previewFallback.classList.add('is-hidden');
+          els.previewImg.classList.remove('is-hidden');
+
+          var hasCustomSig = state.strokes.length > 0;
+          if (state.activeTab === 'original') {
+            els.previewTitle.textContent = 'النموذج الأصلي';
+            els.previewSub.textContent = 'مجتبى كريم — ٢٠٢٦/١٢/٥';
+            els.previewImg.alt = 'النموذج الأصلي لبطاقة قرارنا إشعاعي';
+            setImgWithFallback(els.previewImg, ASSET_CANDIDATES.original, function () {
+              els.previewImg.classList.add('is-hidden');
+              els.previewFallback.classList.remove('is-hidden');
+            });
+          } else if (state.generatedUrl) {
+            els.previewTitle.textContent = 'البطاقة المُنشأة';
+            els.previewSub.textContent = state.generatedName + ' — ' + state.generatedDate;
+            els.previewImg.alt =
+              'بطاقة قرارنا إشعاعي باسم ' + state.generatedName + ' بتاريخ ' + state.generatedDate;
+            els.previewImg.onerror = null;
+            els.previewImg.onload = null;
+            els.previewImg.src = state.generatedUrl;
+          } else {
+            els.previewTitle.textContent = 'معاينة القالب';
+            els.previewSub.textContent = 'جاهز — ' + state.todayDate;
+            els.previewImg.alt = 'قالب بطاقة قرارنا إشعاعي الجاهز للإدخال';
+            setImgWithFallback(
+              els.previewImg,
+              hasCustomSig ? ASSET_CANDIDATES.templateNoSig : ASSET_CANDIDATES.template,
+              function () {
+                els.previewImg.classList.add('is-hidden');
+                els.previewFallback.classList.remove('is-hidden');
+              }
+            );
+          }
+
+          els.mobileDownloadWrap.classList.toggle(
+            'is-hidden',
+            !(state.generatedUrl && state.activeTab === 'generated')
+          );
+        }
+
+        function setActiveTab(tab) {
+          state.activeTab = tab;
+          els.navBtns.forEach(function (btn) {
+            var isMatch = btn.getAttribute('data-tab') === tab;
+            btn.classList.toggle('is-active', isMatch);
+            if (btn.getAttribute('role') === 'tab') {
+              btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+            }
+          });
+          updatePreviewImage();
+        }
+
+        function triggerDownload() {
+          if (!state.generatedUrl) return;
+          var safe = state.generatedName
+            .replace(/[\\/:*?"<>|]/g, '')
+            .replace(/\s+/g, '-');
+          var a = document.createElement('a');
+          a.href = state.generatedUrl;
+          a.download = 'قرارنا-إشعاعي-' + (safe || 'بطاقة') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+
+        // Event Listeners
+        els.nameInput.addEventListener('input', function () {
+          state.name = els.nameInput.value;
+          els.clearNameBtn.classList.toggle('is-hidden', !state.name);
+          els.nameInput.classList.remove('is-error');
+          els.nameFeedback.className = 'field-hint';
+          els.nameFeedback.textContent =
+            'يُستبدل هذا الاسم بدل «مجتبى كريم» مع ضبط الحجم تلقائيًا.';
+          if (state.initialLetter) {
+            state.strokes = generateMonogramSignature(
+              state.initialLetter,
+              state.name,
+              state.variantIndex
+            );
+            redrawSignaturePreview();
+          }
+          updateResetVisibility();
+        });
+
+        els.clearNameBtn.addEventListener('click', function () {
+          state.name = '';
+          els.nameInput.value = '';
+          els.clearNameBtn.classList.add('is-hidden');
+          els.nameInput.classList.remove('is-error');
+          els.nameFeedback.className = 'field-hint';
+          els.nameFeedback.textContent =
+            'يُستبدل هذا الاسم بدل «مجتبى كريم» مع ضبط الحجم تلقائيًا.';
+          updateSignatureModel();
+          els.nameInput.focus();
+        });
+
+        els.initialInput.addEventListener('input', function () {
+          var raw = els.initialInput.value;
+          if (!raw) {
+            state.initialLetter = '';
+            state.variantIndex = 0;
+            updateSignatureModel();
+            return;
+          }
+          var eng = raw.toUpperCase().replace(/[^A-Z]/g, '');
+          if (!eng) {
+            els.initialInput.value = state.initialLetter;
+            els.initialInput.classList.add('is-error');
+            els.sigFeedback.className = 'field-error';
+            els.sigFeedback.textContent =
+              'يرجى كتابة حرف واحد باللغة الإنجليزية فقط (من A إلى Z).';
+            return;
+          }
+          state.initialLetter = eng.slice(-1);
+          state.variantIndex = 0;
+          els.initialInput.value = state.initialLetter;
+          updateSignatureModel();
+        });
+
+        els.shuffleSigBtn.addEventListener('click', function () {
+          if (!state.initialLetter) return;
+          state.variantIndex += 1;
+          updateSignatureModel();
+        });
+
+        els.clearSigBtn.addEventListener('click', function () {
+          state.initialLetter = '';
+          state.variantIndex = 0;
+          els.initialInput.value = '';
+          updateSignatureModel();
+        });
+
+        els.cardForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var trimmed = state.name.trim();
+          if (!trimmed) {
+            els.nameInput.classList.add('is-error');
+            els.nameFeedback.className = 'field-error';
+            els.nameFeedback.textContent = 'يرجى كتابة الاسم أولاً قبل الضغط على إنشاء.';
+            els.nameInput.focus();
+            return;
+          }
+
+          syncTodayDate();
+          state.isGenerating = true;
+          els.generateBtn.disabled = true;
+          els.generateBtnText.textContent = 'جارٍ الإنشاء...';
+
+          var hasCustomSig = state.strokes.length > 0;
+          var templateCandidates = hasCustomSig
+            ? ASSET_CANDIDATES.templateNoSig
+            : ASSET_CANDIDATES.template;
+
+          Promise.all([loadImageWithFallback(templateCandidates), ensureFontsLoaded()])
+            .then(function (results) {
+              var templateImg = results[0].img;
+              var canvas = document.createElement('canvas');
+              canvas.width = TEMPLATE_WIDTH;
+              canvas.height = TEMPLATE_HEIGHT;
+              var ctx = canvas.getContext('2d');
+              if (!ctx) {
+                throw new Error('تعذر تهيئة أداة الرسم المحلية في المتصفح.');
+              }
+
+              ctx.drawImage(templateImg, 0, 0, TEMPLATE_WIDTH, TEMPLATE_HEIGHT);
+
+              var inkColor = '#FA0505';
+              var fontFamily = '"Baloo Bhaijaan 2", "Cairo", sans-serif';
+
+              if (hasCustomSig) {
+                drawCustomSignatureOnCard(ctx, state.strokes, inkColor);
+              }
+
+              // Name
+              ctx.save();
+              ctx.translate(904, 784);
+              ctx.rotate((-9.5 * Math.PI) / 180);
+              ctx.fillStyle = inkColor;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.direction = /[\u0600-\u06FF]/.test(trimmed) ? 'rtl' : 'ltr';
+
+              var nameFontSize = 104;
+              var maxNameWidth = 545;
+              ctx.font = '600 ' + nameFontSize + 'px ' + fontFamily;
+              var measuredW = ctx.measureText(trimmed).width;
+              if (measuredW > maxNameWidth) {
+                nameFontSize = Math.max(44, Math.floor((nameFontSize * maxNameWidth) / measuredW));
+                ctx.font = '600 ' + nameFontSize + 'px ' + fontFamily;
+              }
+              ctx.fillText(trimmed, 0, 0);
+              ctx.restore();
+
+              // Locked Today's Date
+              ctx.save();
+              ctx.translate(924, 952);
+              ctx.rotate((-5.2 * Math.PI) / 180);
+              ctx.fillStyle = inkColor;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.direction = 'ltr';
+
+              var dateFontSize = 96;
+              ctx.font = '600 ' + dateFontSize + 'px ' + fontFamily;
+              var measuredDateW = ctx.measureText(state.todayDate).width;
+              if (measuredDateW > 490) {
+                dateFontSize = Math.max(48, Math.floor((dateFontSize * 490) / measuredDateW));
+                ctx.font = '600 ' + dateFontSize + 'px ' + fontFamily;
+              }
+              ctx.fillText(state.todayDate, 0, 0);
+              ctx.restore();
+
+              // Instagram Handle
+              drawInstagramHandleOnCard(ctx);
+
+              state.generatedUrl = canvas.toDataURL('image/png');
+              state.generatedName = trimmed;
+              state.generatedDate = state.todayDate;
+
+              return new Promise(function (resolve) {
+                canvas.toBlob(function (blob) {
+                  state.generatedBlob = blob;
+                  resolve();
+                }, 'image/png');
+              });
+            })
+            .then(function () {
+              els.segTabGenerated.textContent = 'الصورة المُنشأة';
+              els.resultStatusText.textContent =
+                'تم إنشاء الصورة باسم «' + state.generatedName + '» بتاريخ ' + state.generatedDate;
+              els.resultBox.classList.remove('is-hidden');
+
+              var canCopy =
+                typeof ClipboardItem !== 'undefined' &&
+                navigator.clipboard &&
+                navigator.clipboard.write &&
+                Boolean(state.generatedBlob);
+              els.copyBtn.classList.toggle('is-hidden', !canCopy);
+
+              els.headerCtaBtn.classList.add('is-download');
+              els.headerCtaBtn.textContent = 'تحميل PNG';
+
+              setActiveTab('generated');
+              updateResetVisibility();
+
+              if (window.innerWidth < 1024) {
+                requestAnimationFrame(function () {
+                  els.previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+              }
+            })
+            .catch(function (err) {
+              els.nameInput.classList.add('is-error');
+              els.nameFeedback.className = 'field-error';
+              els.nameFeedback.textContent =
+                (err && err.message) || 'حدث خطأ غير متوقع أثناء إنشاء الصورة.';
+            })
+            .finally(function () {
+              state.isGenerating = false;
+              els.generateBtn.disabled = false;
+              els.generateBtnText.textContent = 'إنشاء';
+            });
+        });
+
+        els.downloadBtn.addEventListener('click', triggerDownload);
+        els.mobileDownloadBtn.addEventListener('click', triggerDownload);
+
+        els.headerCtaBtn.addEventListener('click', function () {
+          if (state.generatedUrl) {
+            triggerDownload();
+          } else {
+            els.nameInput.focus();
+          }
+        });
+
+        els.copyBtn.addEventListener('click', function () {
+          if (!state.generatedBlob || typeof ClipboardItem === 'undefined' || !navigator.clipboard) {
+            return;
+          }
+          navigator.clipboard
+            .write([new ClipboardItem({ 'image/png': state.generatedBlob })])
+            .then(function () {
+              els.copyBtnText.textContent = 'تم النسخ';
+              setTimeout(function () {
+                els.copyBtnText.textContent = 'نسخ';
+              }, 2200);
+            })
+            .catch(function () {});
+        });
+
+        els.resetBtn.addEventListener('click', function () {
+          state.name = '';
+          state.initialLetter = '';
+          state.variantIndex = 0;
+          state.strokes = [];
+          state.generatedUrl = null;
+          state.generatedBlob = null;
+          state.generatedName = '';
+          state.generatedDate = '';
+          els.nameInput.value = '';
+          els.initialInput.value = '';
+          els.clearNameBtn.classList.add('is-hidden');
+          els.resultBox.classList.add('is-hidden');
+          els.segTabGenerated.textContent = 'القالب';
+          els.headerCtaBtn.classList.remove('is-download');
+          els.headerCtaBtn.textContent = 'ابدأ الإنشاء';
+          updateSignatureModel();
+          setActiveTab('generated');
+          els.nameInput.focus();
+        });
+
+        els.navBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setActiveTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(redrawSignaturePreview).observe(els.sigPreviewBox);
+        } else {
+          window.addEventListener('resize', redrawSignaturePreview);
+        }
+
+        // Initial Boot
+        syncTodayDate();
+        updatePreviewImage();
+        loadImageWithFallback(ASSET_CANDIDATES.template).catch(function () {});
+        loadImageWithFallback(ASSET_CANDIDATES.templateNoSig).catch(function () {});
+        setInterval(syncTodayDate, 60000);
+        window.addEventListener('focus', syncTodayDate);
+      })();
+    </script>
   </body>
 </html>
-
